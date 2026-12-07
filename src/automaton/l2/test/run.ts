@@ -1,8 +1,8 @@
 // the only place that triggers the mocks, one run shows every stage in order
-import { runTests } from "../src/tables.js";
-import { runBitioTests } from "../src/bitio.js";
-import { runDecodeTests } from "../src/decode.js";
-import { runEncodeTests } from "../src/encode.js";
+import { runTests } from "../tables";
+import { runBitioTests } from "../bitio";
+import { runDecodeTests } from "../decode";
+import { runEncodeTests } from "../encode";
 
 runTests();         // count -> quantize -> spread
 runBitioTests();    // bit writer/reader agree
