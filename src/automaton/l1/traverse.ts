@@ -12,7 +12,7 @@ export const traverse = (
     threshold: number
   }
 ) => {
-  const structure: InputSymbol[] = [InputSymbol.DESCEND];
+  const structure: InputSymbol[] = [];
   const colors: number[] = [];
   const residuals: number[] = [];
   const deferredPixels: number[] = [];
@@ -65,7 +65,7 @@ const splitQuadrants = (pixels: number[]) => {
   const n = Math.sqrt(pixels.length);
   
   // read TR, TL, BL, BR in order
-  const q: number[][] = [];
+  const q: number[][] = [[], [], [], []];
 
   // top half
   for (let i = 0; i < n / 2; i++) {
@@ -75,8 +75,8 @@ const splitQuadrants = (pixels: number[]) => {
   
   // bottom half
   for (let i = n / 2; i < n; i++) {
-    for (let j = 0; j < n / 2; j++) q[3].push(pixels[(i * n) + j]);
-    for (let j = n / 2; j < n; j++) q[4].push(pixels[(i * n) + j]);
+    for (let j = 0; j < n / 2; j++) q[2].push(pixels[(i * n) + j]);
+    for (let j = n / 2; j < n; j++) q[3].push(pixels[(i * n) + j]);
   }
 
   return q;
