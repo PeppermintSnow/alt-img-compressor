@@ -13,10 +13,10 @@
 // replace the linear slot scan with a real encode table
 // header (finalState + symbolCount) is not packed into bytes yet
 
-import { count, quantize, spread, mockCases, createMockUint8Array } from "./tables.js";
-import { BitWriter } from "./bitio.js";
-import { buildDecodeTable, decode } from "./decode.js";
-import type { DecodeTable } from "./decode.js";
+import { count, quantize, spread, mockCases, createMockUint8Array } from "./tables";
+import { BitWriter } from "./bitio";
+import { buildDecodeTable, decode } from "./decode";
+import type { DecodeTable } from "./decode";
 
 interface EncodedData {
     bytes: Uint8Array;

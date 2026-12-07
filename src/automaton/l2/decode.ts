@@ -7,9 +7,9 @@
 //   start state: finalState - L (x0 from the encoder, shifted down to 0..L-1)
 // parts: DecodeTable (the machine), buildDecodeTable (builds it), decoderStep (one move), decode (runs it)
 
-import { count, quantize, spread, mockCases, cloneTable, createMockUint8Array } from "./tables.js";
-import { BitReader } from "./bitio.js";
-import type { FrequencyTable, Spread } from "./tables.js";
+import { count, quantize, spread, mockCases, cloneTable, createMockUint8Array } from "./tables";
+import { BitReader } from "./bitio";
+import type { FrequencyTable, Spread } from "./tables";
 
 // the machine's definition, indexed by state (slot)
 interface DecodeTable {
