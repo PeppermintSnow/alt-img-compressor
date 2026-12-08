@@ -237,7 +237,7 @@ function symbolStrokeStyle(sym: "D" | "e" | "a" | "d"): string {
 
 export default function HomePage() {
   const [size, setSize] = useState<number>(128);
-  const [maxDepth, setMaxDepth] = useState<number>(6);
+  const [maxDepth, setMaxDepth] = useState<number>(() => getStackCapMax(128));
   const [threshold, setThreshold] = useState<number>(10);
   const [autoCompress, setAutoCompress] = useState<boolean>(true);
   const [tlacOnlyMode, setTlacOnlyMode] = useState<boolean>(false);
@@ -270,6 +270,7 @@ export default function HomePage() {
   const traceCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const canTrace = size <= MAX_TRACE_SIZE && pixels.length === size * size;
+  const maxStackCap = getStackCapMax(size);
 
   const traceSteps = useMemo(() => {
     if (!traceMode || !canTrace) return [];
@@ -342,6 +343,12 @@ export default function HomePage() {
       ctx.restore();
     }
   }, [traceMode, activeTraceStep, size, highlightBlock]);
+
+  function getStackCapMax(gridSize: number): number {
+    const k = Math.log2(gridSize);
+    if (!Number.isFinite(k) || k <= 0) return 0;
+    return Math.max(0, Math.min(Math.floor(k), Math.floor(k - Math.log(k))));
+  }
 
   const runEncodeAndDecode = async (buf: Uint8Array, depth: number, thresh: number) => {
     try {
@@ -417,12 +424,13 @@ export default function HomePage() {
     setTlacOnlyMode(false);
     setTraceMode(false);
     setSize(nextSize);
-    setMaxDepth((d) => Math.min(d, Math.log2(nextSize)));
+    setMaxDepth((d) => Math.min(d, getStackCapMax(nextSize)));
     setPixels(makeSample("shapes", nextSize));
   };
 
   const handleSelectSample = (kind: "flat" | "gradient" | "shapes" | "noise") => {
     setTlacOnlyMode(false);
+    setMaxDepth((d) => Math.min(d, getStackCapMax(size)));
     setPixels(makeSample(kind, size));
   };
 
@@ -439,7 +447,7 @@ export default function HomePage() {
 
       const { gray, size: imgSize } = await fileToAutoSquareGrayscale(file);
       setSize(imgSize);
-      setMaxDepth((d) => Math.min(d, Math.log2(imgSize)));
+      setMaxDepth((d) => Math.min(d, getStackCapMax(imgSize)));
       setPixels(gray);
 
       if (!autoCompress) {
@@ -1028,13 +1036,15 @@ export default function HomePage() {
               <label className="block text-sm">
                 <div className="flex justify-between">
                   <span className="text-slate-300">Stack Cap (B / Max Depth)</span>
-                  <span className="font-mono text-indigo-300">{maxDepth}</span>
+                  <span className="font-mono text-indigo-300">
+                    {maxDepth} <span className="text-slate-500">/ {maxStackCap}</span>
+                  </span>
                 </div>
                 <input
                   type="range"
                   min={0}
-                  max={Math.log2(size)}
-                  value={maxDepth}
+                  max={maxStackCap}
+                  value={Math.min(maxDepth, maxStackCap)}
                   onChange={(e) => setMaxDepth(Number(e.target.value))}
                   className="mt-1 w-full"
                 />
