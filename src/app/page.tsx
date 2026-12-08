@@ -507,6 +507,76 @@ export default function HomePage() {
     }
   };
 
+  function grayscaleToBmpBlob(pixels: Uint8Array, size: number): Blob {
+    // 8-bit indexed grayscale BMP:
+    // 14-byte BITMAPFILEHEADER + 40-byte BITMAPINFOHEADER + 1024-byte palette (256 * 4)
+    const fileHeaderSize = 14;
+    const infoHeaderSize = 40;
+    const paletteSize = 256 * 4;
+    const pixelOffset = fileHeaderSize + infoHeaderSize + paletteSize;
+
+    // BMP rows are padded to 4-byte boundaries
+    const rowStride = (size + 3) & ~3;
+    const pixelArraySize = rowStride * size;
+    const totalFileSize = pixelOffset + pixelArraySize;
+
+    const buffer = new ArrayBuffer(totalFileSize);
+    const view = new DataView(buffer);
+    const bytes = new Uint8Array(buffer);
+
+    // BITMAPFILEHEADER
+    view.setUint8(0, 0x42); // 'B'
+    view.setUint8(1, 0x4d); // 'M'
+    view.setUint32(2, totalFileSize, true);
+    view.setUint32(6, 0, true); // reserved
+    view.setUint32(10, pixelOffset, true);
+
+    // BITMAPINFOHEADER
+    view.setUint32(14, infoHeaderSize, true);
+    view.setInt32(18, size, true); // width
+    view.setInt32(22, size, true); // positive height = bottom-up row order
+    view.setUint16(26, 1, true); // planes
+    view.setUint16(28, 8, true); // 8 bits per pixel
+    view.setUint32(30, 0, true); // BI_RGB (uncompressed)
+    view.setUint32(34, pixelArraySize, true);
+    view.setInt32(38, 2835, true); // ~72 DPI X
+    view.setInt32(42, 2835, true); // ~72 DPI Y
+    view.setUint32(46, 256, true); // colors used
+    view.setUint32(50, 256, true); // important colors
+
+    // Grayscale palette (B, G, R, Reserved)
+    let offset = fileHeaderSize + infoHeaderSize;
+    for (let i = 0; i < 256; i++) {
+      bytes[offset++] = i;
+      bytes[offset++] = i;
+      bytes[offset++] = i;
+      bytes[offset++] = 0;
+    }
+
+    // Pixel data (bottom-up scanlines)
+    for (let y = 0; y < size; y++) {
+      const srcRow = (size - 1 - y) * size;
+      const dstRow = pixelOffset + y * rowStride;
+      bytes.set(pixels.subarray(srcRow, srcRow + size), dstRow);
+    }
+
+    return new Blob([buffer], { type: "image/bmp" });
+  }
+
+  const handleExportBmp = () => {
+    if (!decodedPixels || decodedPixels.length !== size * size) return;
+    const blob = grayscaleToBmpBlob(decodedPixels, size);
+    const baseName = tlacFileInfo?.name
+      ? tlacFileInfo.name.replace(/\.tlac$/i, "")
+      : `decoded-${size}x${size}`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${baseName}.bmp`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const summary = useMemo(
     () => (payload && !tlacOnlyMode && !traceMode ? summarizePayload(payload) : null),
     [payload, tlacOnlyMode, traceMode]
@@ -815,13 +885,23 @@ export default function HomePage() {
         ) : tlacOnlyMode ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <section className="lg:col-span-6 space-y-3 rounded-xl bg-slate-900/80 border border-slate-800 p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Decoded Image
                 </h2>
-                <span className="text-xs font-mono text-slate-400">
-                  {size}×{size} • {decodeMs !== null ? `${decodeMs.toFixed(1)} ms` : "—"}
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-mono text-slate-400">
+                    {size}×{size} • {decodeMs !== null ? `${decodeMs.toFixed(1)} ms` : "—"}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!decodedPixels}
+                    onClick={handleExportBmp}
+                    className="rounded bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 px-2.5 py-1 text-xs font-medium text-white"
+                  >
+                    Export .bmp
+                  </button>
+                </div>
               </div>
               <canvas
                 ref={decodedCanvasRef}
