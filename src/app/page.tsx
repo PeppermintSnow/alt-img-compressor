@@ -618,9 +618,6 @@ export default function HomePage() {
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
             <h1 className="text-xl font-semibold">Two-Layer Automaton Image Compressor</h1>
-            <p className="text-xs text-slate-400">
-              Layer 1 PDA quadtree traversal + Layer 2 tANS/FSE entropy coding • Lossless .tlac round-trip
-            </p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -919,11 +916,6 @@ export default function HomePage() {
                     </span>
                   )}
                 </h2>
-                {tlacHeader && (
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-950/80 border border-indigo-500/30 text-indigo-300">
-                    {tlacHeader.magic} v{tlacHeader.version}
-                  </span>
-                )}
               </div>
 
               {tlacHeader && tlacFileInfo ? (() => {
@@ -1151,15 +1143,10 @@ export default function HomePage() {
                       .tlac Header &amp; File Size{" "}
                       {tlacFileInfo && (
                         <span className="text-slate-500 font-mono">
-                          ({tlacFileInfo.source} • {tlacFileInfo.name})
+                          ({tlacFileInfo.name})
                         </span>
                       )}
                     </div>
-                    {tlacHeader && (
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-950/80 border border-indigo-500/30 text-indigo-300">
-                        {tlacHeader.magic} v{tlacHeader.version}
-                      </span>
-                    )}
                   </div>
 
                   {tlacHeader && tlacFileInfo ? (() => {
